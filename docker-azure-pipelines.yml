@@ -1,0 +1,43 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-24.04'
+
+stages:
+- stage: Build
+  displayName: Build and push image
+
+  jobs:
+  - job: BuildImage
+    displayName: Build Docker image
+
+    steps:
+    - task: AzureCLI@3
+      inputs:
+        connectionType: 'azureRM'
+        azureSubscription: 'myserviceconnection'
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          az acr login --name myacr1970
+          docker build -t myacr1971.azurecr.io/getting-started:$(Build.BuildId) .
+          docker push myacr1971.azurecr.io/getting-started:$(Build.BuildId)
+
+- stage: Deploy
+  displayName: Deploy to Web App
+  dependsOn: Build
+
+  jobs:
+  - job: DeployImage
+    displayName: Deploy container image
+
+    steps:
+    - task: AzureCLI@3
+      inputs:
+        connectionType: 'azureRM'
+        azureSubscription: 'myserviceconnection'
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: 'az webapp config container set --resource-group MyResourceGroup --name mywebapp1971 --container-image-name myacr1971.azurecr.io/getting-started:$(Build.BuildId)'
+    

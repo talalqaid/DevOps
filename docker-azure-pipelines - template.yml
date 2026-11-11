@@ -1,0 +1,26 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-24.04'
+
+stages:
+- stage: Build
+  displayName: Build and push image
+
+  jobs:
+  - job: BuildImage
+    displayName: Build Docker image
+
+    steps:
+    
+- stage: Deploy
+  displayName: Deploy to Web App
+  dependsOn: Build
+
+  jobs:
+  - job: DeployImage
+    displayName: Deploy container image
+
+    steps:
+    
